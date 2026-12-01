@@ -14,14 +14,17 @@ function ticketPage(PDO $db, array $user, string $method): never
         render('Acesso restrito', 'message', ['message' => 'A abertura de chamados é feita por funcionários.'], 403);
     }
 
-    $editable = !$admin && ($ticket === null || $ticket['status'] === 'pendente');
+    $actions = ticketActions($user, $ticket);
     $defaults = ['titulo' => '', 'descricao' => '', 'categoria' => '', 'prioridade' => 'media'];
     $fields = array_replace($defaults, array_intersect_key($ticket ?? [], $defaults));
     $response = $ticket['resposta'] ?? '';
     $error = null;
     if ($method === 'POST') {
         $action = field('acao');
-        if ($action === 'salvar' && $editable) {
+        if (!($actions[$action] ?? false)) {
+            render('Acesso restrito', 'message', ['message' => 'Seu perfil não pode realizar esta ação no chamado.'], 403);
+        }
+        if ($action === 'salvar') {
             foreach ($fields as $key => $value) {
                 $fields[$key] = trim(field($key));
             }
@@ -32,7 +35,7 @@ function ticketPage(PDO $db, array $user, string $method): never
             } elseif (editPendingTicket($db, $id, $user['id'], $fields)) {
                 redirect('/chamado?id=' . $id);
             }
-        } elseif ($action === 'responder' && $admin) {
+        } elseif ($action === 'responder') {
             $response = trim(field('resposta'));
             $status = field('status');
             $previous = $ticket['status'];
@@ -41,12 +44,10 @@ function ticketPage(PDO $db, array $user, string $method): never
             } elseif (respondToTicket($db, $id, $previous, $status, $response)) {
                 redirect('/chamado?id=' . $id);
             }
-        } elseif ($action === 'excluir' && $ticket !== null && ($admin || $editable)) {
+        } elseif ($action === 'excluir') {
             if (deleteTicket($db, $user, $id)) {
                 redirect(homeFor($user));
             }
-        } else {
-            render('Acesso restrito', 'message', ['message' => 'Seu perfil não pode realizar esta ação no chamado.'], 403);
         }
         if ($error === null) {
             render('Chamado atualizado', 'message', ['message' => 'O chamado mudou desde a consulta. Volte ao painel e tente novamente.'], 409);
@@ -54,5 +55,5 @@ function ticketPage(PDO $db, array $user, string $method): never
     }
 
     $title = $ticket === null ? 'Abrir chamado' : $ticket['titulo'];
-    render($title, 'ticket', compact('ticket', 'user', 'fields', 'editable', 'admin', 'response', 'error'), $error === null ? 200 : 422);
+    render($title, 'ticket', compact('ticket', 'user', 'fields', 'actions', 'admin', 'response', 'error'), $error === null ? 200 : 422);
 }

@@ -1,6 +1,7 @@
 <?php
 $ticket = $data['ticket'];
 $fields = $data['fields'];
+$actions = $data['actions'];
 $action = $ticket === null ? '/chamado' : '/chamado?id=' . (int) $ticket['id'];
 ?>
 <p><a href="<?= escape(homeFor($data['user'])) ?>">Voltar ao painel</a></p>
@@ -13,7 +14,7 @@ $action = $ticket === null ? '/chamado' : '/chamado?id=' . (int) $ticket['id'];
         <dt>Autor</dt><dd><?= escape($ticket['autor']) ?></dd>
         <dt>Abertura</dt><dd><time datetime="<?= escape($ticket['created_at']) ?>"><?= escape(date('d/m/Y H:i T', strtotime($ticket['created_at']))) ?></time></dd>
         <dt>Status</dt><dd><?= escape(TICKET_STATUSES[$ticket['status']]) ?></dd>
-        <?php if (!$data['editable']): ?>
+        <?php if (!$actions['salvar']): ?>
             <dt>Categoria</dt><dd><?= escape(TICKET_CATEGORIES[$ticket['categoria']]) ?></dd>
             <dt>Prioridade</dt><dd><?= escape(TICKET_PRIORITIES[$ticket['prioridade']]) ?></dd>
             <dt>Descrição</dt><dd class="preserve-lines"><?= escape($ticket['descricao']) ?></dd>
@@ -25,7 +26,7 @@ $action = $ticket === null ? '/chamado' : '/chamado?id=' . (int) $ticket['id'];
     </dl>
 <?php endif; ?>
 
-<?php if ($data['editable']): ?>
+<?php if ($actions['salvar']): ?>
     <form method="post" action="<?= escape($action) ?>">
         <input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>">
         <label for="titulo">Título</label>
@@ -43,7 +44,7 @@ $action = $ticket === null ? '/chamado' : '/chamado?id=' . (int) $ticket['id'];
         <?php endforeach; ?>
         <button type="submit" name="acao" value="salvar"><?= $ticket === null ? 'Abrir chamado' : 'Salvar alterações' ?></button>
     </form>
-<?php elseif ($data['admin']): ?>
+<?php elseif ($actions['responder']): ?>
     <?php $nextStatus = nextTicketStatus($ticket['status']); ?>
     <form method="post" action="<?= escape($action) ?>">
         <input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>">
@@ -60,7 +61,7 @@ $action = $ticket === null ? '/chamado' : '/chamado?id=' . (int) $ticket['id'];
     </form>
 <?php endif; ?>
 
-<?php if ($ticket !== null && ($data['admin'] || $data['editable'])): ?>
+<?php if ($actions['excluir']): ?>
     <form class="delete-form" method="post" action="<?= escape($action) ?>">
         <input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>">
         <label><input type="checkbox" required> Confirmo a exclusão deste chamado.</label>

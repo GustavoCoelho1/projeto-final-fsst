@@ -36,3 +36,5 @@ docker compose exec -T php php tests/run.php --http
 ```
 
 Acesse <http://localhost:8080>. Entre como Carlos para abrir, editar e acompanhar os próprios chamados e como Roberto para consultar a fila, registrar respostas e avançar o status. Cada painel exibe totais por status de acordo com o perfil. A suíte HTTP testa os fluxos com contas fictícias. Se a porta 8080 estiver em uso, defina `APP_WEB_PORT` no `.env` e use a porta escolhida no navegador.
+
+Consulte [os resultados dos testes e o roteiro de demonstração](TESTES.md) e [os principais prompts](PROMPTS.md).

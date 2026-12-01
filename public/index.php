@@ -33,7 +33,8 @@ function render(string $title, string $view, array $data = [], int $status = 200
 }
 
 header('Cache-Control: no-store');
-startSession();
+header('X-Content-Type-Options: nosniff');
+header("Content-Security-Policy: default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $method = $_SERVER['REQUEST_METHOD'];
@@ -56,12 +57,13 @@ if (!in_array($method, $allowedMethods[$path], true)) {
 }
 
 try {
+    startSession();
     $user = currentUser();
     if ($path === '/') {
         redirect($user === null ? '/login' : homeFor($user));
     }
 
-    if (in_array($path, ['/funcionario', '/administracao', '/logout', '/chamado'], true)) {
+    if (!in_array($path, ['/login', '/cadastro'], true)) {
         if ($user === null) {
             redirect('/login');
         }

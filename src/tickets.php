@@ -52,6 +52,18 @@ function nextTicketStatus(string $status): ?string
     };
 }
 
+function ticketActions(array $user, ?array $ticket): array
+{
+    $admin = $user['perfil'] === 'administrador';
+    $ownPending = $ticket !== null && $ticket['user_id'] === $user['id'] && $ticket['status'] === 'pendente';
+
+    return [
+        'salvar' => !$admin && ($ticket === null || $ownPending),
+        'responder' => $admin && $ticket !== null,
+        'excluir' => $ticket !== null && ($admin || $ownPending),
+    ];
+}
+
 function validTicketFields(array $fields): bool
 {
     return $fields['titulo'] !== ''

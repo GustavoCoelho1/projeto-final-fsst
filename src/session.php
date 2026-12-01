@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 function startSession(): void
 {
-    session_start([
+    $started = session_start([
         'use_strict_mode' => true,
         'use_only_cookies' => true,
+        'cache_limiter' => '',
         'cookie_path' => '/',
         'cookie_httponly' => true,
         'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
         'cookie_samesite' => 'Lax',
     ]);
+    if (!$started) {
+        throw new RuntimeException('Não foi possível iniciar a sessão.');
+    }
 }
 
 function signIn(int $userId): void

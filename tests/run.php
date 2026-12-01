@@ -78,8 +78,9 @@ $cases = [
 if (in_array('--http', $argv, true)) {
     require_once __DIR__ . '/identity.php';
     require_once __DIR__ . '/tickets.php';
+    require_once __DIR__ . '/security.php';
     $baseUrl = 'http://127.0.0.1:8080';
-    $cases += identityCases($db, $baseUrl) + ticketCases($db, $baseUrl);
+    $cases += identityCases($db, $baseUrl) + ticketCases($db, $baseUrl) + securityCases($db, $baseUrl);
 }
 
 $failures = 0;

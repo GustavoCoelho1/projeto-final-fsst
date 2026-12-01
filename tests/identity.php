@@ -42,7 +42,7 @@ final class IdentityClient
             }
         }
 
-        return compact('status', 'location', 'body');
+        return compact('status', 'location', 'body') + ['headers' => $http_response_header];
     }
 
     public function tokenFrom(array $response): string

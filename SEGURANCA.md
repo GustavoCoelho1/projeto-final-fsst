@@ -1,6 +1,6 @@
 # Segurança
 
-Os controles abaixo foram derivados do [PRD](docs/PRD.md). O aceite de cada controle acompanha a implementação. A evidência dos 12 itens da atividade segue a [spec de verificações](specs/03-verificacoes-de-seguranca.md).
+Os controles abaixo foram derivados do [PRD](docs/PRD.md). A [spec de verificações](specs/03-verificacoes-de-seguranca.md) define o aceite, e [TESTES.md](TESTES.md) registra a evidência dos 12 itens.
 
 | Controle | Implementação prevista e justificativa |
 |---|---|
@@ -16,3 +16,9 @@ Os controles abaixo foram derivados do [PRD](docs/PRD.md). O aceite de cada cont
 | RS10 — Perfil de cadastro | Fixar `funcionario` no cadastro público. Criar o administrador pelo script de inicialização. |
 
 O esquema contém restrições de unicidade, perfil, propriedade referencial e estado. O cadastro e a inicialização fictícia armazenam hashes gerados pela API nativa do PHP. As páginas privadas exigem sessão ativa e o perfil correspondente. Os formulários validam CSRF no servidor e o login regenera o identificador de sessão. As consultas dos funcionários são limitadas ao autor autenticado. A edição ou exclusão pelo funcionário verifica propriedade e pendência na própria operação SQL, inclusive se o administrador mudar o status entre a leitura e a gravação.
+
+## Ajustes da revisão final
+
+- A lista de páginas públicas ficou explícita. As demais rotas usam autenticação por padrão, e uma falha na inicialização da sessão interrompe o processamento da operação.
+- A política de ações é usada tanto pelo servidor quanto pela interface. Os testes percorrem os perfis e estados permitidos e verificam novamente os filtros de gravação no PostgreSQL.
+- As respostas HTML incluem `Cache-Control: no-store`, `X-Content-Type-Options: nosniff` e uma política de conteúdo que bloqueia incorporação da página e limita o envio dos formulários à própria origem.

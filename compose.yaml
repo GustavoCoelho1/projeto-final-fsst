@@ -1,0 +1,40 @@
+name: projeto-final-fsst
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${APP_DB_NAME:?Defina APP_DB_NAME no .env}
+      POSTGRES_USER: ${APP_DB_USER:?Defina APP_DB_USER no .env}
+      POSTGRES_PASSWORD: ${APP_DB_PASSWORD:?Defina APP_DB_PASSWORD no .env}
+    ports:
+      - "127.0.0.1:${APP_DB_PORT:-55432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  php:
+    build:
+      context: .
+    profiles: [php]
+    working_dir: /app
+    volumes:
+      - .:/app:ro
+    environment:
+      APP_DB_HOST: db
+      APP_DB_PORT: 5432
+      APP_DB_NAME: ${APP_DB_NAME:?Defina APP_DB_NAME no .env}
+      APP_DB_USER: ${APP_DB_USER:?Defina APP_DB_USER no .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Defina APP_DB_PASSWORD no .env}
+      APP_DEMO_PASSWORD: ${APP_DEMO_PASSWORD:?Defina APP_DEMO_PASSWORD no .env}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

@@ -8,7 +8,7 @@
 </head>
 <body>
     <header><a href="/">Central de chamados</a></header>
-    <main>
+    <main<?= $view === 'home' ? ' class="dashboard"' : '' ?>>
         <h1><?= escape($title) ?></h1>
         <?php require __DIR__ . '/' . $view . '.php'; ?>
     </main>

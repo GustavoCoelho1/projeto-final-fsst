@@ -5,6 +5,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/../src/database.php';
 require_once __DIR__ . '/../src/session.php';
 require_once __DIR__ . '/../src/identity.php';
+require_once __DIR__ . '/../src/tickets.php';
+require_once __DIR__ . '/../src/ticket_page.php';
 
 function redirect(string $destination): never
 {
@@ -42,6 +44,7 @@ $allowedMethods = [
     '/logout' => ['POST'],
     '/funcionario' => ['GET'],
     '/administracao' => ['GET'],
+    '/chamado' => ['GET', 'POST'],
 ];
 
 if (!isset($allowedMethods[$path])) {
@@ -58,7 +61,7 @@ try {
         redirect($user === null ? '/login' : homeFor($user));
     }
 
-    if ($path === '/funcionario' || $path === '/administracao' || $path === '/logout') {
+    if (in_array($path, ['/funcionario', '/administracao', '/logout', '/chamado'], true)) {
         if ($user === null) {
             redirect('/login');
         }
@@ -103,13 +106,16 @@ try {
             endSession();
             redirect('/login');
 
+        case '/chamado':
+            ticketPage(connectDatabase(), $user, $method);
+
         case '/funcionario':
         case '/administracao':
             if ($path !== homeFor($user)) {
                 render('Acesso restrito', 'message', ['message' => 'Seu perfil não tem acesso a esta área.'], 403);
             }
             $title = $user['perfil'] === 'administrador' ? 'Área administrativa' : 'Área do funcionário';
-            render($title, 'home', compact('user'));
+            render($title, 'home', compact('user') + ticketDashboard(connectDatabase(), $user));
     }
 } catch (Throwable $error) {
     error_log($error->getMessage());

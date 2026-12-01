@@ -15,4 +15,4 @@ Os controles abaixo foram derivados do [PRD](docs/PRD.md). O aceite de cada cont
 | RS09 — Validação | Validar campos obrigatórios, formato de e-mail, confirmação de senha e valores permitidos no servidor. Reforçar a integridade com restrições no banco. |
 | RS10 — Perfil de cadastro | Fixar `funcionario` no cadastro público. Criar o administrador pelo script de inicialização. |
 
-O esquema já contém restrições de unicidade, perfil, propriedade referencial e estado. O script de dados fictícios armazena hashes gerados pela API nativa do PHP. Os controles dependentes de rotas e sessão serão implementados nos marcos correspondentes.
+O esquema contém restrições de unicidade, perfil, propriedade referencial e estado. O cadastro e a inicialização fictícia armazenam hashes gerados pela API nativa do PHP. As páginas privadas exigem sessão ativa e o perfil correspondente. Os formulários validam CSRF no servidor e o login regenera o identificador de sessão. As regras de propriedade e estado dos chamados serão aplicadas no próximo marco.

@@ -26,4 +26,13 @@ docker compose run --rm php php database/seed.php
 docker compose run --rm php php tests/run.php
 ```
 
-O banco fica disponível em `127.0.0.1:55432` por padrão. O script cria as contas fictícias `carlos@example.test`, `mariana@example.test` e `roberto@example.test` com a senha `APP_DEMO_PASSWORD` do arquivo `.env`. O teste atual cobre o banco e a inicialização. A interface web será adicionada nos próximos marcos.
+O banco fica disponível em `127.0.0.1:55432` por padrão. O script cria as contas fictícias `carlos@example.test`, `mariana@example.test` e `roberto@example.test` com a senha `APP_DEMO_PASSWORD` do arquivo `.env`.
+
+## Aplicação local
+
+```sh
+docker compose up -d --wait php
+docker compose exec -T php php tests/run.php --http
+```
+
+Acesse <http://localhost:8080> para testar cadastro, login e logout. Cada perfil tem sua área privada. O gerenciamento e os indicadores de chamados entram no próximo marco. Se a porta 8080 estiver em uso, defina `APP_WEB_PORT` no `.env` e use a porta escolhida no navegador.

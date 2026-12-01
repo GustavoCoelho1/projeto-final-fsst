@@ -75,6 +75,11 @@ $cases = [
     },
 ];
 
+if (in_array('--http', $argv, true)) {
+    require_once __DIR__ . '/identity.php';
+    $cases += identityCases($db, 'http://127.0.0.1:8080');
+}
+
 $failures = 0;
 foreach ($cases as $name => $case) {
     try {
